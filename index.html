@@ -1,0 +1,434 @@
+<div id="puzzle" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('puzzle', 'Тайл-пазл')">🏆 Топ</button></div>
+  <div>Ходов: <b id="puzMoves">0</b></div>
+  <div class="puz-grid" id="puzBoard"></div>
+</div>
+
+<div id="battleship" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('battleship', 'Морской бой')">🏆 Топ</button></div>
+  <div>Выстрелов сделано: <b id="bsShots">0</b> | Попаданий: <b id="bsHits">0</b>/10</div>
+  <div class="bs-grid" id="bsBoard"></div>
+</div>
+
+<div id="endModal" class="modal">
+  <div class="modal-box">
+    <h2 id="endTitle">Игра окончена</h2>
+    <p id="endText">Счет: 0</p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn-blue" id="restartBtn">🔄 Заново</button>
+      <button class="btn-red" onclick="closeModal('endModal'); goMenu();">🏠 Меню</button>
+    </div>
+  </div>
+</div>
+
+<div id="lbModal" class="modal">
+  <div class="modal-box">
+    <h3 id="lbTitle">🏆 Лидеры</h3>
+    <div id="lbList" style="margin:12px 0;text-align:left;">Загрузка...</div>
+    <button class="btn-red" style="width:100%" onclick="closeModal('lbModal')">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://workers.dev";
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+  const user = tg.initDataUnsafe?.user || { id: 'anon_' + Math.floor(Math.random()*1000), first_name: 'Игрок' };
+
+  let gameLoop;
+  function openGame(id) {
+    clearInterval(gameLoop);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'snake') startSnake();
+    if (id === 'ttt') initTTT();
+    if (id === 'g2048') init2048();
+    if (id === 'shlak') startShlak();
+    if (id === 'mines') initMines();
+    if (id === 'hangman') initHangman();
+    if (id === 'memory') initMemory();
+    if (id === 'sudoku') initSudoku();
+    if (id === 'puzzle') initPuzzle();
+    if (id === 'battleship') initBattleship();
+  }
+
+  function goMenu() {
+    clearInterval(gameLoop);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('menu').classList.add('active');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function showEndMenu(gameId, title, text, score, restartFn) {
+    clearInterval(gameLoop);
+    document.getElementById('endTitle').innerText = title;
+    document.getElementById('endText').innerText = text;
+    document.getElementById('restartBtn').onclick = () => { closeModal('endModal'); restartFn(); };
+    document.getElementById('endModal').classList.add('show');
+    if (gameId !== 'snake' && score > 0) {
+      fetch(API_URL + '/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: gameId, userId: String(user.id), name: user.first_name, score })
+      });
+    }
+  }
+
+  async function showLeaderboard(gameId, title) {
+    document.getElementById('lbTitle').innerText = '🏆 Топ: ' + title;
+    document.getElementById('lbList').innerHTML = 'Загрузка...';
+    document.getElementById('lbModal').classList.add('show');
+    try {
+      const res = await fetch(API_URL + '/api/leaderboard?game=' + gameId);
+      const data = await res.json();
+      document.getElementById('lbList').innerHTML = data.length
+        ? data.map((r, i) => `<div class="lb-row"><span>${i+1}. ${r.name}</span><b>${r.score}</b></div>`).join('')
+        : '<div style="text-align:center;color:#a1a1aa;">Пока нет рекордов</div>';
+    } catch (e) {
+      document.getElementById('lbList').innerHTML = '<div style="color:#ef4444;">Ошибка связи</div>';
+    }
+  }
+
+  // 1. ЗМЕЙКА
+  let dir = 'RIGHT';
+  function startSnake() {
+    const ctx = document.getElementById('snakeCanvas').getContext('2d');
+    let snake = [{x: 150, y: 150}], food = {x: 60, y: 60}, score = 0;
+    dir = 'RIGHT';
+    gameLoop = setInterval(() => {
+      let head = {x: snake[0].x, y: snake[0].y};
+      if (dir === 'LEFT') head.x -= 15; if (dir === 'RIGHT') head.x += 15;
+      if (dir === 'UP') head.y -= 15; if (dir === 'DOWN') head.y += 15;
+      if (head.x < 0 || head.x >= 300 || head.y < 0 || head.y >= 300 || snake.some(s => s.x === head.x && s.y === head.y)) {
+        return showEndMenu('snake', '💥 Врезался!', 'Собрано яблок: ' + score, 0, startSnake);
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score++; food = {x: Math.floor(Math.random()*20)*15, y: Math.floor(Math.random()*20)*15};
+      } else snake.pop();
+      ctx.fillStyle = '#09090b'; ctx.fillRect(0,0,300,300);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(food.x, food.y, 14, 14);
+      ctx.fillStyle = '#22c55e'; snake.forEach(s => ctx.fillRect(s.x, s.y, 14, 14));
+    }, 150);
+  }
+
+  // 2. КРЕСТИКИ-НОЛИКИ
+  let tttState, tttActive, tttStreak = 0;
+  function initTTT() { tttState = Array(9).fill(''); tttActive = true; renderTTT(); }
+  function renderTTT() {
+    document.getElementById('ttt-streak').innerText = tttStreak;
+    const b = document.getElementById('ttt-board'); b.innerHTML = '';
+    tttState.forEach((v, i) => {
+      const d = document.createElement('div'); d.className = 'ttt-cell'; d.innerText = v;
+      d.onclick = () => playTTT(i); b.appendChild(d);
+    });
+  }
+  function playTTT(i) {
+    if (!tttActive || tttState[i]) return;
+    tttState[i] = 'X'; renderTTT();
+    if (checkWin('X')) { tttActive = false; tttStreak++; return showEndMenu('ttt', '🎉 Победа!', 'Серия побед: ' + tttStreak, tttStreak, initTTT); }
+    if (!tttState.includes('')) { tttActive = false; return showEndMenu('ttt', '🤝 Ничья!', 'Серия сохранена: ' + tttStreak, 0, initTTT); }
+    let empty = tttState.map((v, idx) => v === '' ? idx : null).filter(v => v !== null);
+    tttState[empty[Math.floor(Math.random() * empty.length)]] = 'O'; renderTTT();
+    if (checkWin('O')) { tttActive = false; let old = tttStreak; tttStreak = 0; return showEndMenu('ttt', '💀 Поражение!', 'Серия прервана (было: ' + old + ')', 0, initTTT); }
+  }
+  function checkWin(p) {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    return wins.some(c => c.every(i => tttState[i] === p));
+  }
+
+  // 3. 2048
+  let b2048, s2048;
+  function init2048() { b2048 = Array(16).fill(0); s2048 = 0; add2048(); add2048(); render2048(); }
+  function add2048() {
+    let e = b2048.map((v,i)=>v===0?i:null).filter(v=>v!==null);
+    if(e.length) b2048[e[Math.floor(Math.random()*e.length)]] = Math.random()<0.9?2:4;
+  }
+  function render2048() {
+    document.getElementById('score2048').innerText = s2048;
+    const el = document.getElementById('board2048'); el.innerHTML = '';
+    b2048.forEach(v => {
+      const d = document.createElement('div');
+      d.style.cssText = 'width:65px;height:65px;background:#27272a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;border-radius:6px;';
+      d.innerText = v || ''; el.appendChild(d);
+    });
+  }
+  function move2048(d) {
+    let old = [...b2048];
+    for (let i = 0; i < 4; i++) {
+      let row = [0,1,2,3].map(j => b2048[(d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i]);
+      if (d==='RIGHT'||d==='DOWN') row.reverse();
+      let arr = row.filter(v => v);
+      for (let k = 0; k < arr.length - 1; k++) if (arr[k] === arr[k+1]) { arr[k] *= 2; s2048 += arr[k]; arr.splice(k+1, 1); }
+      while (arr.length < 4) arr.push(0);
+      if (d==='RIGHT'||d==='DOWN') arr.reverse();
+      [0,1,2,3].forEach(j => b2048[(d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i] = arr[j]);
+    }
+    if (old.toString() !== b2048.toString()) {
+      add2048(); render2048();
+      if (!b2048.includes(0)) showEndMenu('g2048', '🏁 Ходов больше нет', 'Итоговый счет: ' + s2048, s2048, init2048);
+    }
+  }
+  // 4. ШЛАКОБЛОКУНЬ
+  let fishY, fishV, pipes, shlakScore;
+  function flapShlak() { fishV = -6; }
+  function startShlak() {
+    const ctx = document.getElementById('shlakCanvas').getContext('2d');
+    fishY = 180; fishV = 0; pipes = [{x: 300, top: 120}]; shlakScore = 0;
+    gameLoop = setInterval(() => {
+      fishV += 0.4; fishY += fishV;
+      if (pipes[pipes.length-1].x < 160) pipes.push({x: 300, top: 50 + Math.random()*160});
+      ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0,0,300,360);
+      ctx.fillStyle = '#71717a';
+      pipes.forEach(p => {
+        p.x -= 3;
+        ctx.fillRect(p.x, 0, 40, p.top);
+        ctx.fillRect(p.x, p.top + 110, 40, 360);
+        if (p.x === 48) shlakScore++;
+        if (65 > p.x && 45 < p.x + 40 && (fishY < p.top || fishY + 20 > p.top + 110)) {
+          showEndMenu('shlak', '🧱 Шлакоблокунь разбился!', 'Пройдено труб: ' + shlakScore, shlakScore, startShlak);
+        }
+      });
+      if (fishY < 0 || fishY > 340) showEndMenu('shlak', '🧱 Шлакоблокунь утонул!', 'Пройдено труб: ' + shlakScore, shlakScore, startShlak);
+      ctx.fillStyle = '#a1a1aa'; ctx.fillRect(45, fishY, 26, 20);
+      ctx.fillStyle = '#f97316'; ctx.fillText('🐟', 48, fishY + 15);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('Счет: ' + shlakScore, 10, 25);
+    }, 30);
+  }
+
+  // 5. САПЁР
+  let mineGrid, flagMode = false, mineStartTime;
+  function toggleFlagMode() {
+    flagMode = !flagMode;
+    document.getElementById('flagModeBtn').innerText = flagMode ? 'Режим: 🚩 Флаг' : 'Режим: ⛏️ Копать';
+  }
+  function initMines() {
+    mineStartTime = Date.now();
+    mineGrid = Array.from({length: 64}, () => ({ mine: false, open: false, flag: false, count: 0 }));
+    let placed = 0;
+    while (placed < 10) {
+      let r = Math.floor(Math.random() * 64);
+      if (!mineGrid[r].mine) { mineGrid[r].mine = true; placed++; }
+    }
+    for (let i = 0; i < 64; i++) {
+      if (mineGrid[i].mine) continue;
+      let r = Math.floor(i / 8), c = i % 8, cnt = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        let nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mineGrid[nr*8+nc].mine) cnt++;
+      }
+      mineGrid[i].count = cnt;
+    }
+    renderMines();
+  }
+  function renderMines() {
+    const b = document.getElementById('mineBoard'); b.innerHTML = '';
+    mineGrid.forEach((cell, i) => {
+      const d = document.createElement('div');
+      d.className = 'mine-cell' + (cell.open ? ' open' : '');
+      if (cell.open) d.innerText = cell.mine ? '💣' : (cell.count || '');
+      else if (cell.flag) d.innerText = '🚩';
+      d.onclick = () => clickMine(i);
+      b.appendChild(d);
+    });
+  }
+  function clickMine(i) {
+    let cell = mineGrid[i];
+    if (cell.open) return;
+    if (flagMode) { cell.flag = !cell.flag; return renderMines(); }
+    if (cell.flag) return;
+    if (cell.mine) {
+      mineGrid.forEach(c => { if (c.mine) c.open = true; }); renderMines();
+      return showEndMenu('mines', '💥 Бум! Вы подорвались', 'Попробуйте еще раз', 0, initMines);
+    }
+    revealMine(i); renderMines();
+    if (mineGrid.filter(c => !c.mine && !c.open).length === 0) {
+      let sec = Math.floor((Date.now() - mineStartTime) / 1000);
+      let pts = Math.max(100, 1000 - sec * 5);
+      showEndMenu('mines', '🎉 Поле разминировано!', `Время: ${sec} сек | Очки: ${pts}`, pts, initMines);
+    }
+  }
+  function revealMine(i) {
+    let cell = mineGrid[i];
+    if (cell.open || cell.flag) return;
+    cell.open = true;
+    if (cell.count === 0) {
+      let r = Math.floor(i / 8), c = i % 8;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        let nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) revealMine(nr * 8 + nc);
+      }
+    }
+  }
+
+  // 6. ВИСЕЛИЦА
+  const hmWords = ['КОСМОС','ПИТОН','ТЕЛЕГРАМ','АЛГОРИТМ','ПЛАНЕТА','КЛАВИАТУРА','СЕРВЕР','МОНИТОР','ПРИЛОЖЕНИЕ','БРАУЗЕР'];
+  let hmWord, hmGuessed, hmHearts, hmStreak = 0;
+  function initHangman() {
+    hmWord = hmWords[Math.floor(Math.random() * hmWords.length)];
+    hmGuessed = []; hmHearts = 6; renderHangman();
+  }
+  function renderHangman() {
+    document.getElementById('hmStreak').innerText = hmStreak;
+    document.getElementById('hmHearts').innerText = '❤️'.repeat(hmHearts) + '🖤'.repeat(6 - hmHearts);
+    document.getElementById('hmWord').innerText = hmWord.split('').map(l => hmGuessed.includes(l) ? l : '_').join(' ');
+    const kb = document.getElementById('hmKb'); kb.innerHTML = '';
+    'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЬЭЮЯ'.split('').forEach(l => {
+      const b = document.createElement('button'); b.className = 'kb-btn'; b.innerText = l;
+      if (hmGuessed.includes(l)) { b.disabled = true; b.style.opacity = '0.3'; }
+      b.onclick = () => guessHm(l); kb.appendChild(b);
+    });
+  }
+  function guessHm(l) {
+    hmGuessed.push(l);
+    if (!hmWord.includes(l)) hmHearts--;
+    renderHangman();
+    if (hmHearts <= 0) {
+      let old = hmStreak; hmStreak = 0;
+      return showEndMenu('hangman', '💔 Сердечки кончились!', `Слово было: ${hmWord} (Серия: ${old})`, 0, initHangman);
+    }
+    if (hmWord.split('').every(ch => hmGuessed.includes(ch))) {
+      hmStreak++;
+      return showEndMenu('hangman', '🎉 Слово угадано!', `Серия побед: ${hmStreak}`, hmStreak, initHangman);
+    }
+  }
+  // 7. ЗАПОМНИ ПАРУ
+  let memCards, memFlipped, memMatched, memMoves, memLock;
+  function initMemory() {
+    const icons = ['🍎','🍌','🍇','🍉','🍒','🍓','🍍','🥝'];
+    memCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    memFlipped = []; memMatched = []; memMoves = 0; memLock = false; renderMemory();
+  }
+  function renderMemory() {
+    document.getElementById('memMoves').innerText = memMoves;
+    const b = document.getElementById('memBoard'); b.innerHTML = '';
+    memCards.forEach((icon, i) => {
+      const isOpen = memFlipped.includes(i) || memMatched.includes(i);
+      const d = document.createElement('div');
+      d.className = 'mem-card' + (isOpen ? ' flipped' : '');
+      d.innerText = isOpen ? icon : '❓';
+      d.onclick = () => flipMem(i); b.appendChild(d);
+    });
+  }
+  function flipMem(i) {
+    if (memLock || memFlipped.includes(i) || memMatched.includes(i)) return;
+    memFlipped.push(i); renderMemory();
+    if (memFlipped.length === 2) {
+      memMoves++; memLock = true;
+      let [a, b] = memFlipped;
+      if (memCards[a] === memCards[b]) {
+        memMatched.push(a, b); memFlipped = []; memLock = false; renderMemory();
+        if (memMatched.length === 16) {
+          let pts = Math.max(100, 1000 - memMoves * 25);
+          showEndMenu('memory', '🎉 Все пары найдены!', `Ходов: ${memMoves} | Очки: ${pts}`, pts, initMemory);
+        }
+      } else {
+        setTimeout(() => { memFlipped = []; memLock = false; renderMemory(); }, 700);
+      }
+    }
+  }
+
+  // 8. СУДОКУ
+  const sudSol = "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
+  let sudCur, sudSel = -1, sudStartTime;
+  function initSudoku() {
+    sudStartTime = Date.now(); sudSel = -1;
+    sudCur = sudSol.split('').map(v => Math.random() < 0.45 ? v : '0');
+    const nums = document.getElementById('sudNums'); nums.innerHTML = '';
+    for (let n = 1; n <= 9; n++) {
+      const b = document.createElement('button'); b.style.padding = '10px 11px'; b.innerText = n;
+      b.onclick = () => setSudNum(String(n)); nums.appendChild(b);
+    }
+    renderSudoku();
+  }
+  function renderSudoku() {
+    const b = document.getElementById('sudBoard'); b.innerHTML = '';
+    sudCur.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'sud-cell' + (i === sudSel ? ' sel' : '');
+      d.innerText = v === '0' ? '' : v;
+      d.onclick = () => { sudSel = i; renderSudoku(); };
+      b.appendChild(d);
+    });
+  }
+  function setSudNum(n) {
+    if (sudSel === -1) return;
+    sudCur[sudSel] = n; renderSudoku();
+    if (sudCur.join('') === sudSol) {
+      let sec = Math.floor((Date.now() - sudStartTime) / 1000);
+      let pts = Math.max(200, 1500 - sec * 3);
+      showEndMenu('sudoku', '🎉 Судоку решено!', `Время: ${sec} сек | Очки: ${pts}`, pts, initSudoku);
+    }
+  }
+
+  // 9. ТАЙЛ-ПАЗЛ
+  let puzArr, puzMoves;
+  function initPuzzle() {
+    puzArr =; puzMoves = 0;
+    for (let k = 0; k < 60; k++) {
+      let z = puzArr.indexOf(0), r = Math.floor(z/3), c = z%3, moves = [];
+      if (r>0) moves.push(z-3); if (r<2) moves.push(z+3); if (c>0) moves.push(z-1); if (c<2) moves.push(z+1);
+      let m = moves[Math.floor(Math.random()*moves.length)];
+      [puzArr[z], puzArr[m]] = [puzArr[m], puzArr[z]];
+    }
+    renderPuzzle();
+  }
+  function renderPuzzle() {
+    document.getElementById('puzMoves').innerText = puzMoves;
+    const b = document.getElementById('puzBoard'); b.innerHTML = '';
+    puzArr.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'puz-tile'; d.style.opacity = v === 0 ? '0' : '1';
+      d.innerText = v || ''; d.onclick = () => movePuzzle(i); b.appendChild(d);
+    });
+  }
+  function movePuzzle(i) {
+    let z = puzArr.indexOf(0);
+    let r1 = Math.floor(i/3), c1 = i%3, r2 = Math.floor(z/3), c2 = z%3;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
+      [puzArr[z], puzArr[i]] = [puzArr[i], puzArr[z]];
+      puzMoves++; renderPuzzle();
+      if (puzArr.join('') === '123456780') {
+        let pts = Math.max(100, 1000 - puzMoves * 10);
+        showEndMenu('puzzle', '🎉 Пазл собран!', `Ходов: ${puzMoves} | Очки: ${pts}`, pts, initPuzzle);
+      }
+    }
+  }
+
+  // 10. МОРСКОЙ БОЙ
+  let bsShips, bsShotsState, bsShots, bsHits;
+  function initBattleship() {
+    bsShips = Array(64).fill(0); bsShotsState = Array(64).fill(0); bsShots = 0; bsHits = 0;
+    let placed = 0;
+    while (placed < 10) {
+      let r = Math.floor(Math.random() * 64);
+      if (!bsShips[r]) { bsShips[r] = 1; placed++; }
+    }
+    renderBattleship();
+  }
+  function renderBattleship() {
+    document.getElementById('bsShots').innerText = bsShots;
+    document.getElementById('bsHits').innerText = bsHits;
+    const b = document.getElementById('bsBoard'); b.innerHTML = '';
+    bsShotsState.forEach((st, i) => {
+      const d = document.createElement('div'); d.className = 'bs-cell';
+      if (st === 1) { d.style.background = '#334155'; d.innerText = '•'; }
+      if (st === 2) { d.style.background = '#ef4444'; d.innerText = '🔥'; }
+      d.onclick = () => shootBs(i); b.appendChild(d);
+    });
+  }
+  function shootBs(i) {
+    if (bsShotsState[i] !== 0) return;
+    bsShots++;
+    if (bsShips[i] === 1) { bsShotsState[i] = 2; bsHits++; }
+    else bsShotsState[i] = 1;
+    renderBattleship();
+    if (bsHits === 10) {
+      let pts = Math.max(100, 1000 - bsShots * 15);
+      showEndMenu('battleship', '🚢 Флот потоплен!', `Выстрелов: ${bsShots} | Очки: ${pts}`, pts, initBattleship);
+    }
+  }
+</script>
+</body>
+</html>
