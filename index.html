@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>10 Мини-игр</title>
+<title>Mind Arcade</title>
 <script src="https://telegram.org"></script>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #18181b; color: #fff; margin: 0; padding: 14px; text-align: center; user-select: none; }
@@ -15,7 +15,6 @@
   .top-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .btn-red { background: #ef4444; border: none; flex: 1; }
   .btn-blue { background: #3b82f6; border: none; flex: 1; }
-  .btn-green { background: #22c55e; border: none; flex: 1; }
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal.show { display: flex; }
   .modal-box { background: #27272a; border: 1px solid #3f3f46; padding: 20px; border-radius: 16px; width: 100%; max-width: 320px; }
@@ -33,7 +32,6 @@
   .mem-card.flipped { background: #27272a; border: 1px solid #3f3f46; }
   .sud-grid { display: grid; grid-template-columns: repeat(9, 32px); gap: 1px; justify-content: center; background: #71717a; border: 2px solid #71717a; width: fit-content; margin: 10px auto; }
   .sud-cell { width: 32px; height: 32px; background: #18181b; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-  .sud-cell.fixed { color: #a1a1aa; font-weight: bold; }
   .sud-cell.sel { background: #2563eb; }
   .puz-grid { display: grid; grid-template-columns: repeat(3, 90px); gap: 4px; justify-content: center; margin: 16px auto; }
   .puz-tile { width: 90px; height: 90px; background: #27272a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; }
@@ -58,8 +56,6 @@
     <button onclick="openGame('battleship')">🚢 Морской бой</button>
   </div>
 </div>
-
-<!-- 1. ЗМЕЙКА -->
 <div id="snake" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← В меню</button></div>
   <canvas id="snakeCanvas" width="300" height="300"></canvas>
@@ -69,14 +65,12 @@
   </div>
 </div>
 
-<!-- 2. КРЕСТИКИ-НОЛИКИ -->
 <div id="ttt" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('ttt', 'Крестики-нолики')">🏆 Топ</button></div>
   <div>Побед подряд: <b id="ttt-streak">0</b></div>
   <div class="ttt-grid" id="ttt-board"></div>
 </div>
 
-<!-- 3. 2048 -->
 <div id="g2048" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('g2048', '2048')">🏆 Топ</button></div>
   <h3>Счет: <span id="score2048">0</span></h3>
@@ -87,14 +81,12 @@
   </div>
 </div>
 
-<!-- 4. ШЛАКОБЛОКУНЬ -->
 <div id="shlak" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('shlak', 'Шлакоблокунь')">🏆 Топ</button></div>
   <canvas id="shlakCanvas" width="300" height="360" onclick="flapShlak()"></canvas>
   <p style="font-size:13px;color:#a1a1aa;">Жми на экран, чтобы плыть вверх</p>
 </div>
 
-<!-- 5. САПЁР -->
 <div id="mines" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('mines', 'Сапёр')">🏆 Топ</button></div>
   <div style="margin-bottom:8px;">
@@ -104,7 +96,6 @@
   <div class="mine-grid" id="mineBoard"></div>
 </div>
 
-<!-- 6. ВИСЕЛИЦА С СЕРДЕЧКАМИ -->
 <div id="hangman" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('hangman', 'Виселица')">🏆 Топ</button></div>
   <div>Угадано слов: <b id="hmStreak">0</b> | <span id="hmHearts">❤️❤️❤️❤️❤️❤️</span></div>
@@ -112,14 +103,12 @@
   <div class="kb-grid" id="hmKb"></div>
 </div>
 
-<!-- 7. ЗАПОМНИ ПАРУ -->
 <div id="memory" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('memory', 'Запомни пару')">🏆 Топ</button></div>
   <div>Ходов сделано: <b id="memMoves">0</b></div>
   <div class="mem-grid" id="memBoard"></div>
 </div>
 
-<!-- 8. СУДОКУ -->
 <div id="sudoku" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('sudoku', 'Судоку')">🏆 Топ</button></div>
   <div class="sud-grid" id="sudBoard"></div>
@@ -156,9 +145,8 @@
     <button class="btn-red" style="width:100%" onclick="closeModal('lbModal')">Закрыть</button>
   </div>
 </div>
-
 <script>
-  const API_URL = "https://workers.dev";
+  const API_URL = "https://mindarcade.egorimistream556.workers.dev/";
   const tg = window.Telegram.WebApp;
   tg.expand();
   const user = tg.initDataUnsafe?.user || { id: 'anon_' + Math.floor(Math.random()*1000), first_name: 'Игрок' };
@@ -222,10 +210,10 @@
   let dir = 'RIGHT';
   function startSnake() {
     const ctx = document.getElementById('snakeCanvas').getContext('2d');
-    let snake = [{x: 150, y: 150}], food = {x: 60, y: 60}, score = 0;
+    let snake = new Array({x: 150, y: 150}), food = {x: 60, y: 60}, score = 0;
     dir = 'RIGHT';
     gameLoop = setInterval(() => {
-      let head = {x: snake[0].x, y: snake[0].y};
+      let head = {x: snake.at(0).x, y: snake.at(0).y};
       if (dir === 'LEFT') head.x -= 15; if (dir === 'RIGHT') head.x += 15;
       if (dir === 'UP') head.y -= 15; if (dir === 'DOWN') head.y += 15;
       if (head.x < 0 || head.x >= 300 || head.y < 0 || head.y >= 300 || snake.some(s => s.x === head.x && s.y === head.y)) {
@@ -253,25 +241,29 @@
     });
   }
   function playTTT(i) {
-    if (!tttActive || tttState[i]) return;
-    tttState[i] = 'X'; renderTTT();
+    if (!tttActive || tttState.at(i)) return;
+    tttState.splice(i, 1, 'X'); renderTTT();
     if (checkWin('X')) { tttActive = false; tttStreak++; return showEndMenu('ttt', '🎉 Победа!', 'Серия побед: ' + tttStreak, tttStreak, initTTT); }
     if (!tttState.includes('')) { tttActive = false; return showEndMenu('ttt', '🤝 Ничья!', 'Серия сохранена: ' + tttStreak, 0, initTTT); }
     let empty = tttState.map((v, idx) => v === '' ? idx : null).filter(v => v !== null);
-    tttState[empty[Math.floor(Math.random() * empty.length)]] = 'O'; renderTTT();
+    let rnd = empty.at(Math.floor(Math.random() * empty.length));
+    tttState.splice(rnd, 1, 'O'); renderTTT();
     if (checkWin('O')) { tttActive = false; let old = tttStreak; tttStreak = 0; return showEndMenu('ttt', '💀 Поражение!', 'Серия прервана (было: ' + old + ')', 0, initTTT); }
   }
   function checkWin(p) {
-    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    return wins.some(c => c.every(i => tttState[i] === p));
+    const wins = new Array(
+      new Array(0,1,2), new Array(3,4,5), new Array(6,7,8),
+      new Array(0,3,6), new Array(1,4,7), new Array(2,5,8),
+      new Array(0,4,8), new Array(2,4,6)
+    );
+    return wins.some(c => c.every(i => tttState.at(i) === p));
   }
-
   // 3. 2048
   let b2048, s2048;
   function init2048() { b2048 = Array(16).fill(0); s2048 = 0; add2048(); add2048(); render2048(); }
   function add2048() {
     let e = b2048.map((v,i)=>v===0?i:null).filter(v=>v!==null);
-    if(e.length) b2048[e[Math.floor(Math.random()*e.length)]] = Math.random()<0.9?2:4;
+    if(e.length) b2048.splice(e.at(Math.floor(Math.random()*e.length)), 1, Math.random()<0.9?2:4);
   }
   function render2048() {
     document.getElementById('score2048').innerText = s2048;
@@ -283,30 +275,33 @@
     });
   }
   function move2048(d) {
-    let old = [...b2048];
+    let old = b2048.slice();
     for (let i = 0; i < 4; i++) {
-      let row = [0,1,2,3].map(j => b2048[(d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i]);
+      let row = new Array(0,1,2,3).map(j => b2048.at((d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i));
       if (d==='RIGHT'||d==='DOWN') row.reverse();
       let arr = row.filter(v => v);
-      for (let k = 0; k < arr.length - 1; k++) if (arr[k] === arr[k+1]) { arr[k] *= 2; s2048 += arr[k]; arr.splice(k+1, 1); }
+      for (let k = 0; k < arr.length - 1; k++) {
+        if (arr.at(k) === arr.at(k+1)) { arr.splice(k, 2, arr.at(k)*2); s2048 += arr.at(k); }
+      }
       while (arr.length < 4) arr.push(0);
       if (d==='RIGHT'||d==='DOWN') arr.reverse();
-      [0,1,2,3].forEach(j => b2048[(d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i] = arr[j]);
+      new Array(0,1,2,3).forEach(j => b2048.splice((d==='LEFT'||d==='RIGHT') ? i*4+j : j*4+i, 1, arr.at(j)));
     }
     if (old.toString() !== b2048.toString()) {
       add2048(); render2048();
       if (!b2048.includes(0)) showEndMenu('g2048', '🏁 Ходов больше нет', 'Итоговый счет: ' + s2048, s2048, init2048);
     }
   }
+
   // 4. ШЛАКОБЛОКУНЬ
   let fishY, fishV, pipes, shlakScore;
   function flapShlak() { fishV = -6; }
   function startShlak() {
     const ctx = document.getElementById('shlakCanvas').getContext('2d');
-    fishY = 180; fishV = 0; pipes = [{x: 300, top: 120}]; shlakScore = 0;
+    fishY = 180; fishV = 0; pipes = new Array({x: 300, top: 120}); shlakScore = 0;
     gameLoop = setInterval(() => {
       fishV += 0.4; fishY += fishV;
-      if (pipes[pipes.length-1].x < 160) pipes.push({x: 300, top: 50 + Math.random()*160});
+      if (pipes.at(-1).x < 160) pipes.push({x: 300, top: 50 + Math.random()*160});
       ctx.fillStyle = '#0c4a6e'; ctx.fillRect(0,0,300,360);
       ctx.fillStyle = '#71717a';
       pipes.forEach(p => {
@@ -337,16 +332,16 @@
     let placed = 0;
     while (placed < 10) {
       let r = Math.floor(Math.random() * 64);
-      if (!mineGrid[r].mine) { mineGrid[r].mine = true; placed++; }
+      if (!mineGrid.at(r).mine) { mineGrid.at(r).mine = true; placed++; }
     }
     for (let i = 0; i < 64; i++) {
-      if (mineGrid[i].mine) continue;
+      if (mineGrid.at(i).mine) continue;
       let r = Math.floor(i / 8), c = i % 8, cnt = 0;
       for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
         let nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mineGrid[nr*8+nc].mine) cnt++;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mineGrid.at(nr*8+nc).mine) cnt++;
       }
-      mineGrid[i].count = cnt;
+      mineGrid.at(i).count = cnt;
     }
     renderMines();
   }
@@ -362,7 +357,7 @@
     });
   }
   function clickMine(i) {
-    let cell = mineGrid[i];
+    let cell = mineGrid.at(i);
     if (cell.open) return;
     if (flagMode) { cell.flag = !cell.flag; return renderMines(); }
     if (cell.flag) return;
@@ -378,7 +373,7 @@
     }
   }
   function revealMine(i) {
-    let cell = mineGrid[i];
+    let cell = mineGrid.at(i);
     if (cell.open || cell.flag) return;
     cell.open = true;
     if (cell.count === 0) {
@@ -389,13 +384,12 @@
       }
     }
   }
-
   // 6. ВИСЕЛИЦА
-  const hmWords = ['КОСМОС','ПИТОН','ТЕЛЕГРАМ','АЛГОРИТМ','ПЛАНЕТА','КЛАВИАТУРА','СЕРВЕР','МОНИТОР','ПРИЛОЖЕНИЕ','БРАУЗЕР'];
+  const hmWords = new Array('КОСМОС','ПИТОН','ТЕЛЕГРАМ','АЛГОРИТМ','ПЛАНЕТА','КЛАВИАТУРА','СЕРВЕР','МОНИТОР','ПРИЛОЖЕНИЕ','БРАУЗЕР');
   let hmWord, hmGuessed, hmHearts, hmStreak = 0;
   function initHangman() {
-    hmWord = hmWords[Math.floor(Math.random() * hmWords.length)];
-    hmGuessed = []; hmHearts = 6; renderHangman();
+    hmWord = hmWords.at(Math.floor(Math.random() * hmWords.length));
+    hmGuessed = new Array(); hmHearts = 6; renderHangman();
   }
   function renderHangman() {
     document.getElementById('hmStreak').innerText = hmStreak;
@@ -421,12 +415,13 @@
       return showEndMenu('hangman', '🎉 Слово угадано!', `Серия побед: ${hmStreak}`, hmStreak, initHangman);
     }
   }
+
   // 7. ЗАПОМНИ ПАРУ
   let memCards, memFlipped, memMatched, memMoves, memLock;
   function initMemory() {
-    const icons = ['🍎','🍌','🍇','🍉','🍒','🍓','🍍','🥝'];
-    memCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
-    memFlipped = []; memMatched = []; memMoves = 0; memLock = false; renderMemory();
+    const icons = new Array('🍎','🍌','🍇','🍉','🍒','🍓','🍍','🥝');
+    memCards = icons.concat(icons).sort(() => Math.random() - 0.5);
+    memFlipped = new Array(); memMatched = new Array(); memMoves = 0; memLock = false; renderMemory();
   }
   function renderMemory() {
     document.getElementById('memMoves').innerText = memMoves;
@@ -444,15 +439,15 @@
     memFlipped.push(i); renderMemory();
     if (memFlipped.length === 2) {
       memMoves++; memLock = true;
-      let [a, b] = memFlipped;
-      if (memCards[a] === memCards[b]) {
-        memMatched.push(a, b); memFlipped = []; memLock = false; renderMemory();
+      let a = memFlipped.at(0), b = memFlipped.at(1);
+      if (memCards.at(a) === memCards.at(b)) {
+        memMatched.push(a, b); memFlipped = new Array(); memLock = false; renderMemory();
         if (memMatched.length === 16) {
           let pts = Math.max(100, 1000 - memMoves * 25);
           showEndMenu('memory', '🎉 Все пары найдены!', `Ходов: ${memMoves} | Очки: ${pts}`, pts, initMemory);
         }
       } else {
-        setTimeout(() => { memFlipped = []; memLock = false; renderMemory(); }, 700);
+        setTimeout(() => { memFlipped = new Array(); memLock = false; renderMemory(); }, 700);
       }
     }
   }
@@ -482,7 +477,7 @@
   }
   function setSudNum(n) {
     if (sudSel === -1) return;
-    sudCur[sudSel] = n; renderSudoku();
+    sudCur.splice(sudSel, 1, n); renderSudoku();
     if (sudCur.join('') === sudSol) {
       let sec = Math.floor((Date.now() - sudStartTime) / 1000);
       let pts = Math.max(200, 1500 - sec * 3);
@@ -493,12 +488,12 @@
   // 9. ТАЙЛ-ПАЗЛ
   let puzArr, puzMoves;
   function initPuzzle() {
-    puzArr =; puzMoves = 0;
+    puzArr = new Array(1,2,3,4,5,6,7,8,0); puzMoves = 0;
     for (let k = 0; k < 60; k++) {
-      let z = puzArr.indexOf(0), r = Math.floor(z/3), c = z%3, moves = [];
+      let z = puzArr.indexOf(0), r = Math.floor(z/3), c = z%3, moves = new Array();
       if (r>0) moves.push(z-3); if (r<2) moves.push(z+3); if (c>0) moves.push(z-1); if (c<2) moves.push(z+1);
-      let m = moves[Math.floor(Math.random()*moves.length)];
-      [puzArr[z], puzArr[m]] = [puzArr[m], puzArr[z]];
+      let m = moves.at(Math.floor(Math.random()*moves.length));
+      let tmp = puzArr.at(z); puzArr.splice(z, 1, puzArr.at(m)); puzArr.splice(m, 1, tmp);
     }
     renderPuzzle();
   }
@@ -515,7 +510,7 @@
     let z = puzArr.indexOf(0);
     let r1 = Math.floor(i/3), c1 = i%3, r2 = Math.floor(z/3), c2 = z%3;
     if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
-      [puzArr[z], puzArr[i]] = [puzArr[i], puzArr[z]];
+      let tmp = puzArr.at(z); puzArr.splice(z, 1, puzArr.at(i)); puzArr.splice(i, 1, tmp);
       puzMoves++; renderPuzzle();
       if (puzArr.join('') === '123456780') {
         let pts = Math.max(100, 1000 - puzMoves * 10);
@@ -531,7 +526,7 @@
     let placed = 0;
     while (placed < 10) {
       let r = Math.floor(Math.random() * 64);
-      if (!bsShips[r]) { bsShips[r] = 1; placed++; }
+      if (!bsShips.at(r)) { bsShips.splice(r, 1, 1); placed++; }
     }
     renderBattleship();
   }
@@ -547,10 +542,10 @@
     });
   }
   function shootBs(i) {
-    if (bsShotsState[i] !== 0) return;
+    if (bsShotsState.at(i) !== 0) return;
     bsShots++;
-    if (bsShips[i] === 1) { bsShotsState[i] = 2; bsHits++; }
-    else bsShotsState[i] = 1;
+    if (bsShips.at(i) === 1) { bsShotsState.splice(i, 1, 2); bsHits++; }
+    else bsShotsState.splice(i, 1, 1);
     renderBattleship();
     if (bsHits === 10) {
       let pts = Math.max(100, 1000 - bsShots * 15);
