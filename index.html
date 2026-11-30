@@ -7,16 +7,14 @@
 <script>document.write('<scr'+'ipt src="https://'+'telegram.org'+'/js/'+'telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(circle at top, #1e1b4b, #09090b 75%); color: #fff; margin: 0; padding: 14px; text-align: center; user-select: none; min-height: 100vh; }
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: radial-gradient(circle at top, #1e1b4b, #09090b 75%); color: #fff; margin: 0; padding: 14px; text-align: center; user-select: none; min-height: 100vh; }
   h2 { margin: 6px 0 14px; font-size: 22px; background: linear-gradient(90deg, #60a5fa, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .cat-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; text-align: left; margin: 12px 0 6px 4px; font-weight: 700; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .card-btn { background: linear-gradient(145deg, #27272a, #18181b); border: 1px solid #3f3f46; padding: 14px 10px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .card-btn { background: linear-gradient(145deg, #27272a, #18181b); border: 1px solid #3f3f46; padding: 14px 10px; border-radius: 14px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
   .card-btn:active { transform: scale(0.97); }
   .card-btn span { font-size: 22px; }
-  .full-btn { grid-column: span 2; justify-content: center; background: linear-gradient(135deg, #312e81, #1e1b4b); border-color: #4f46e5; }
   button { background: #27272a; color: #fff; border: 1px solid #3f3f46; padding: 11px 10px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  button:active { opacity: 0.8; }
   .screen { display: none; }
   .active { display: block; }
   .top-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -46,8 +44,6 @@
   .puz-tile { width: 88px; height: 88px; background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; }
   .bs-grid { display: grid; grid-template-columns: repeat(10, 28px); gap: 2px; justify-content: center; margin: 6px auto; }
   .bs-cell { width: 28px; height: 28px; background: #1e3a8a; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; }
-  .shlak-word { font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #facc15; background: #27272a; padding: 14px; border-radius: 14px; border: 1px solid #52525b; margin: 12px 0; }
-  .shlak-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
 </style>
 </head>
 <body>
@@ -65,35 +61,31 @@
     <button class="card-btn" onclick="openIntro('sudoku')"><span>🧩</span>Судоку</button>
     <button class="card-btn" onclick="openIntro('puzzle')"><span>🖼️</span>Тайл-пазл</button>
   </div>
-  <div class="cat-title">🔤 Слова и Аркада</div>
+  <div class="cat-title">🕹️ Аркада и Слова</div>
   <div class="grid">
-    <button class="card-btn" onclick="openIntro('shlak')"><span>🐟</span>Шлакоблокунь</button>
+    <button class="card-btn" onclick="openIntro('snake')"><span>🐍</span>Змейка</button>
     <button class="card-btn" onclick="openIntro('hangman')"><span>❤️</span>Виселица</button>
-    <button class="card-btn full-btn" onclick="openIntro('snake')"><span>🐍</span>Классическая Змейка</button>
   </div>
 </div>
-
 <div id="introScreen" class="screen">
-  <div class="top-bar">
-    <button class="btn-red" onclick="goMenu()">← В меню</button>
-    <button class="btn-blue" id="introLbBtn">🏆 Лидеры</button>
-  </div>
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← В меню</button><button class="btn-blue" id="introLbBtn">🏆 Лидеры</button></div>
   <div class="start-card">
     <div id="introIcon" style="font-size:52px;margin-bottom:8px;">🎮</div>
     <h2 id="introTitle" style="margin:0 0 10px;">Игра</h2>
-    <p id="introDesc" style="color:#cbd5e1;font-size:14px;line-height:1.4;margin-bottom:22px;">Правила</p>
+    <p id="introDesc" style="color:#cbd5e1;font-size:14px;line-height:1.4;margin-bottom:18px;">Правила</p>
+    <div id="snakeSpeedBox" style="display:none;gap:8px;margin-bottom:14px;">
+      <button id="spdSlow" onclick="setSnakeSpeed(180, 'spdSlow')" style="flex:1;">🐢 Медленно</button>
+      <button id="spdNorm" onclick="setSnakeSpeed(120, 'spdNorm')" style="flex:1;border-color:#22c55e;">🐍 Норма</button>
+      <button id="spdFast" onclick="setSnakeSpeed(75, 'spdFast')" style="flex:1;">⚡ Быстро</button>
+    </div>
     <button class="btn-green" id="introStartBtn" style="width:100%;padding:15px;font-size:16px;">▶ Начать игру</button>
   </div>
 </div>
-
 <div id="snake" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button></div>
   <div style="margin-bottom:8px;">Счет: <b id="snakeScore">0</b> (ПК: стрелки / WASD)</div>
   <canvas id="snakeCanvas" width="300" height="300"></canvas>
-  <div style="margin-top:10px;">
-    <button onclick="setSnakeDir('UP')">⬆️</button><br>
-    <button onclick="setSnakeDir('LEFT')">⬅️</button><button onclick="setSnakeDir('DOWN')">⬇️</button><button onclick="setSnakeDir('RIGHT')">➡️</button>
-  </div>
+  <div style="margin-top:10px;"><button onclick="setSnakeDir('UP')">⬆️</button><br><button onclick="setSnakeDir('LEFT')">⬅️</button><button onclick="setSnakeDir('DOWN')">⬇️</button><button onclick="setSnakeDir('RIGHT')">➡️</button></div>
 </div>
 
 <div id="ttt" class="screen">
@@ -111,21 +103,11 @@
   </div>
   <div id="bsPlayControls" style="display:none;justify-content:center;gap:12px;margin-bottom:6px;font-size:13px;">
     <span>⏱️ Ход: <b id="bsTimer" style="color:#facc15;">15</b>с</span>
-    <span>Ваши: <b id="bsMyLeft">15</b></span>
-    <span>Врага: <b id="bsBotLeft">15</b></span>
+    <span>Ваши: <b id="bsMyLeft">15</b></span><span>Врага: <b id="bsBotLeft">15</b></span>
   </div>
   <div class="bs-grid" id="bsBoard"></div>
   <button id="bsStartBattleBtn" class="btn-green" style="width:100%;margin-top:10px;display:none;" onclick="startBsBattle()">⚔️ В бой!</button>
 </div>
-
-<div id="shlak" class="screen">
-  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('shlak', 'Шлакоблокунь')">🏆 Топ</button></div>
-  <div style="font-size:13px;">Счет: <b id="shlakScore">0</b> | <span id="shlakHearts">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span></div>
-  <div style="color:#94a3b8;font-size:12px;margin-top:6px;">Из каких двух слов склеен мутант?</div>
-  <div class="shlak-word" id="shlakMutant">ЛИСАНАНАС</div>
-  <div class="shlak-opts" id="shlakOpts"></div>
-</div>
-
 <div id="memory" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('memory', 'Запомни пару')">🏆 Топ</button></div>
   <div>Уровень: <b id="memLvl">1</b> | Очки: <b id="memScore">0</b> | Ходы: <b id="memMoves">0</b></div>
@@ -134,10 +116,7 @@
 
 <div id="mines" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('mines', 'Сапёр')">🏆 Топ</button></div>
-  <div style="margin-bottom:8px;">
-    <button id="flagModeBtn" onclick="toggleFlagMode()">Режим: ⛏️ Копать</button>
-    <span style="margin-left:10px;">💣 Мин: 10</span>
-  </div>
+  <div style="margin-bottom:8px;"><button id="flagModeBtn" onclick="toggleFlagMode()">Режим: ⛏️ Копать</button><span style="margin-left:10px;">💣 Мин: 10</span></div>
   <div class="mine-grid" id="mineBoard"></div>
 </div>
 
@@ -147,7 +126,6 @@
   <h2 id="hmWord" style="letter-spacing:6px;margin:18px 0;">_ _ _ _</h2>
   <div class="kb-grid" id="hmKb"></div>
 </div>
-
 <div id="sudoku" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('sudoku', 'Судоку')">🏆 Топ</button></div>
   <div class="sud-grid" id="sudBoard"></div>
@@ -165,10 +143,7 @@
     <div id="endIcon" style="font-size:48px;margin-bottom:6px;">🏆</div>
     <h2 id="endTitle" style="margin:0 0 8px;">Игра окончена</h2>
     <p id="endText" style="color:#cbd5e1;font-size:14px;">Счет: 0</p>
-    <div style="display:flex;gap:8px;margin-top:18px;">
-      <button class="btn-green" id="restartBtn">🔄 Заново</button>
-      <button class="btn-red" onclick="closeModal('endModal'); goMenu();">🏠 Меню</button>
-    </div>
+    <div style="display:flex;gap:8px;margin-top:18px;"><button class="btn-green" id="restartBtn">🔄 Заново</button><button class="btn-red" onclick="closeModal('endModal'); goMenu();">🏠 Меню</button></div>
   </div>
 </div>
 
@@ -179,646 +154,8 @@
     <button class="btn-red" style="width:100%" onclick="closeModal('lbModal')">Закрыть</button>
   </div>
 </div>
-<script>
-  const API_URL = "https://" + "mindarcade.egorimistream556.workers.dev";
-  const tg = window.Telegram?.WebApp;
-  if (tg) tg.expand();
-  const user = tg?.initDataUnsafe?.user || { id: 'anon_' + Math.floor(Math.random()*1000), first_name: 'Игрок' };
 
-  let gameLoop, timerLoop, currentGame = '';
-
-  const GAME_INFO = {
-    snake: { icon: '🐍', title: 'Классическая Змейка', desc: 'Собирай яблоки и расти. Врезался в стену или хвост — проигрыш. ПК: стрелки или WASD.', lb: false },
-    ttt: { icon: '❌', title: 'Крестики-нолики', desc: 'Матч до 2 побед против ИИ! В 1-м раунде ходишь ты, дальше первым ходит проигравший.', lb: true },
-    battleship: { icon: '🚢', title: 'Морской бой', desc: 'Расставь корабли (1×5, 2×3, 2×2) и потопи флот ИИ. На каждый выстрел дается 15 секунд.', lb: true },
-    shlak: { icon: '🐟', title: 'Шлакоблокунь', desc: 'Бесконечная игра на 10 жизней! Угадай, из каких двух слов склеен мутант (ЛИСАНАНАС = ЛИСА + АНАНАС).', lb: true },
-    memory: { icon: '🃏', title: 'Запомни пару (4×8)', desc: 'Бесконечные уровни на большом поле из 32 карточек. Открывай пары и копи очки!', lb: true },
-    mines: { icon: '💣', title: 'Сапёр', desc: 'Открой все безопасные клетки на поле 8×8, не подорвавшись на 10 минах.', lb: true },
-    hangman: { icon: '❤️', title: 'Виселица', desc: 'Угадывай слова по буквам, пока не сгорели все 6 сердечек.', lb: true },
-    sudoku: { icon: '🧩', title: 'Судоку', desc: 'Заполни сетку 9×9 цифрами от 1 до 9 без повторений.', lb: true },
-    puzzle: { icon: '🖼️', title: 'Тайл-пазл', desc: 'Собери костяшки по порядку от 1 до 8 за минимум ходов.', lb: true }
-  };
-
-  function openIntro(id) {
-    clearInterval(gameLoop); clearInterval(timerLoop);
-    currentGame = id;
-    const info = GAME_INFO[id];
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('introScreen').classList.add('active');
-    document.getElementById('introIcon').innerText = info.icon;
-    document.getElementById('introTitle').innerText = info.title;
-    document.getElementById('introDesc').innerText = info.desc;
-    const lbBtn = document.getElementById('introLbBtn');
-    lbBtn.style.display = info.lb ? 'block' : 'none';
-    lbBtn.onclick = () => showLeaderboard(id, info.title);
-    document.getElementById('introStartBtn').onclick = () => startGame(id);
-  }
-
-  function startGame(id) {
-    clearInterval(gameLoop); clearInterval(timerLoop);
-    currentGame = id;
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    if (id === 'snake') startSnake();
-    if (id === 'ttt') initTTTMatch();
-    if (id === 'battleship') initBattleship();
-    if (id === 'shlak') initShlak();
-    if (id === 'memory') initMemory(true);
-    if (id === 'mines') initMines();
-    if (id === 'hangman') initHangman();
-    if (id === 'sudoku') initSudoku();
-    if (id === 'puzzle') initPuzzle();
-  }
-
-  function goMenu() {
-    clearInterval(gameLoop); clearInterval(timerLoop);
-    currentGame = '';
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('menu').classList.add('active');
-  }
-
-  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-
-  function showEndMenu(gameId, isWin, title, text, score, restartFn) {
-    clearInterval(gameLoop); clearInterval(timerLoop);
-    document.getElementById('endIcon').innerText = isWin ? '🏆' : '💀';
-    document.getElementById('endTitle').innerText = title;
-    document.getElementById('endText').innerText = text;
-    document.getElementById('restartBtn').onclick = () => { closeModal('endModal'); restartFn(); };
-    document.getElementById('endModal').classList.add('show');
-    if (gameId !== 'snake' && score > 0) {
-      fetch(API_URL + '/api/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ game: gameId, userId: String(user.id), name: user.first_name, score })
-      }).catch(()=>{});
-    }
-  }
-
-  async function showLeaderboard(gameId, title) {
-    document.getElementById('lbTitle').innerText = '🏆 Топ: ' + title;
-    document.getElementById('lbList').innerHTML = 'Загрузка...';
-    document.getElementById('lbModal').classList.add('show');
-    try {
-      const res = await fetch(API_URL + '/api/leaderboard?game=' + gameId);
-      const data = await res.json();
-      document.getElementById('lbList').innerHTML = data.length
-        ? data.map((r, i) => `<div class="lb-row"><span>${i+1}. ${r.name}</span><b>${r.score}</b></div>`).join('')
-        : '<div style="text-align:center;color:#a1a1aa;">Пока нет рекордов</div>';
-    } catch (e) {
-      document.getElementById('lbList').innerHTML = '<div style="color:#ef4444;">Ошибка связи</div>';
-    }
-  }
-
-  document.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    if (currentGame === 'snake') {
-      if (k === 'arrowup' || k === 'w' || k === 'ц') { e.preventDefault(); setSnakeDir('UP'); }
-      if (k === 'arrowdown' || k === 's' || k === 'ы') { e.preventDefault(); setSnakeDir('DOWN'); }
-      if (k === 'arrowleft' || k === 'a' || k === 'ф') { e.preventDefault(); setSnakeDir('LEFT'); }
-      if (k === 'arrowright' || k === 'd' || k === 'в') { e.preventDefault(); setSnakeDir('RIGHT'); }
-    }
-    if (currentGame === 'sudoku' && e.key >= '1' && e.key <= '9') setSudNum(e.key);
-    if (currentGame === 'hangman' && /^[а-яё]$/i.test(e.key)) {
-      const ch = e.key.toUpperCase().replace('Ё', 'Е');
-      if (!hmGuessed.includes(ch)) guessHm(ch);
-    }
-  });
-  // 1. ЗМЕЙКА СО СТЕНКАМИ
-  let dir = 'RIGHT', nextDir = 'RIGHT';
-  function setSnakeDir(d) {
-    if (d === 'UP' && dir !== 'DOWN') nextDir = 'UP';
-    if (d === 'DOWN' && dir !== 'UP') nextDir = 'DOWN';
-    if (d === 'LEFT' && dir !== 'RIGHT') nextDir = 'LEFT';
-    if (d === 'RIGHT' && dir !== 'LEFT') nextDir = 'RIGHT';
-  }
-  function startSnake() {
-    const ctx = document.getElementById('snakeCanvas').getContext('2d');
-    let snake = new Array({x: 150, y: 150}, {x: 135, y: 150}, {x: 120, y: 150});
-    let food = {x: 60, y: 60}, score = 0;
-    dir = 'RIGHT'; nextDir = 'RIGHT';
-    document.getElementById('snakeScore').innerText = 0;
-    gameLoop = setInterval(() => {
-      dir = nextDir;
-      let head = {x: snake.at(0).x, y: snake.at(0).y};
-      if (dir === 'LEFT') head.x -= 15;
-      if (dir === 'RIGHT') head.x += 15;
-      if (dir === 'UP') head.y -= 15;
-      if (dir === 'DOWN') head.y += 15;
-      if (head.x < 0 || head.x >= 300 || head.y < 0 || head.y >= 300 || snake.some(s => s.x === head.x && s.y === head.y)) {
-        return showEndMenu('snake', false, '💥 Врезался!', 'Собрано яблок: ' + score, 0, startSnake);
-      }
-      snake.unshift(head);
-      if (head.x === food.x && head.y === food.y) {
-        score++; document.getElementById('snakeScore').innerText = score;
-        food = {x: Math.floor(Math.random()*20)*15, y: Math.floor(Math.random()*20)*15};
-      } else snake.pop();
-      ctx.fillStyle = '#09090b'; ctx.fillRect(0,0,300,300);
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(food.x, food.y, 14, 14);
-      snake.forEach((s, idx) => { ctx.fillStyle = idx === 0 ? '#4ade80' : '#22c55e'; ctx.fillRect(s.x, s.y, 14, 14); });
-    }, 130);
-  }
-
-  // 2. КРЕСТИКИ-НОЛИКИ (МАТЧ ДО 2 ПОБЕД)
-  let tttState, tttActive, tttRound, tttUserW, tttBotW, tttFirst;
-  const TTT_WINS = new Array(
-    new Array(0,1,2), new Array(3,4,5), new Array(6,7,8),
-    new Array(0,3,6), new Array(1,4,7), new Array(2,5,8),
-    new Array(0,4,8), new Array(2,4,6)
-  );
-  function initTTTMatch() { tttRound = 1; tttUserW = 0; tttBotW = 0; tttFirst = 'USER'; startTTTRound(); }
-  function startTTTRound() {
-    tttState = Array(9).fill(''); tttActive = true;
-    document.getElementById('tttRound').innerText = tttRound;
-    document.getElementById('tttUserW').innerText = tttUserW;
-    document.getElementById('tttBotW').innerText = tttBotW;
-    renderTTT();
-    if (tttFirst === 'BOT') {
-      document.getElementById('tttTurnInfo').innerText = 'Первым ходит ИИ (O)...';
-      tttActive = false; setTimeout(botMoveTTT, 450);
-    } else document.getElementById('tttTurnInfo').innerText = 'Ваш ход (X)';
-  }
-  function renderTTT() {
-    const b = document.getElementById('ttt-board'); b.innerHTML = '';
-    tttState.forEach((v, i) => {
-      const d = document.createElement('div'); d.className = 'ttt-cell'; d.innerText = v;
-      d.style.color = v === 'X' ? '#60a5fa' : '#f87171';
-      d.onclick = () => playTTT(i); b.appendChild(d);
-    });
-  }
-  function playTTT(i) {
-    if (!tttActive || tttState.at(i)) return;
-    tttState.splice(i, 1, 'X'); renderTTT();
-    if (checkTTTWin('X')) return finishTTTRound('USER');
-    if (!tttState.includes('')) return finishTTTRound('DRAW');
-    tttActive = false; document.getElementById('tttTurnInfo').innerText = 'Думает ИИ...';
-    setTimeout(botMoveTTT, 400);
-  }
-  function botMoveTTT() {
-    if (currentGame !== 'ttt') return;
-    let empty = tttState.map((v, idx) => v === '' ? idx : null).filter(v => v !== null);
-    if (!empty.length) return;
-    let move = -1;
-    if (Math.random() < 0.75) {
-      for (let p of new Array('O', 'X')) {
-        if (move !== -1) break;
-        for (let c of TTT_WINS) {
-          let vals = c.map(idx => tttState.at(idx));
-          if (vals.filter(v => v === p).length === 2 && vals.includes('')) { move = c.at(vals.indexOf('')); break; }
-        }
-      }
-      if (move === -1 && tttState.at(4) === '' && Math.random() < 0.6) move = 4;
-    }
-    if (move === -1) move = empty.at(Math.floor(Math.random() * empty.length));
-    tttState.splice(move, 1, 'O'); renderTTT();
-    if (checkTTTWin('O')) return finishTTTRound('BOT');
-    if (!tttState.includes('')) return finishTTTRound('DRAW');
-    tttActive = true; document.getElementById('tttTurnInfo').innerText = 'Ваш ход (X)';
-  }
-  function checkTTTWin(p) { return TTT_WINS.some(c => c.every(i => tttState.at(i) === p)); }
-  function finishTTTRound(winner) {
-    tttActive = false;
-    if (winner === 'USER') { tttUserW++; tttFirst = 'BOT'; document.getElementById('tttTurnInfo').innerText = 'Раунд за вами!'; }
-    else if (winner === 'BOT') { tttBotW++; tttFirst = 'USER'; document.getElementById('tttTurnInfo').innerText = 'Раунд за ИИ!'; }
-    else document.getElementById('tttTurnInfo').innerText = 'Ничья в раунде!';
-    document.getElementById('tttUserW').innerText = tttUserW;
-    document.getElementById('tttBotW').innerText = tttBotW;
-    if (tttUserW >= 2) {
-      let pts = tttBotW === 0 ? 300 : 200;
-      return setTimeout(() => showEndMenu('ttt', true, '🎉 Победа в матче!', `Счет ${tttUserW}:${tttBotW} | Очки: ${pts}`, pts, initTTTMatch), 700);
-    }
-    if (tttBotW >= 2) return setTimeout(() => showEndMenu('ttt', false, '💀 Поражение в матче', `ИИ выиграл ${tttBotW}:${tttUserW}`, 0, initTTTMatch), 700);
-    tttRound++; setTimeout(startTTTRound, 1100);
-  }
-  // 3. МОРСКОЙ БОЙ (10x10, КОРАБЛИ: 5, 3, 3, 2, 2, ТАЙМЕР 15с, ДОБИВАНИЕ ИИ)
-  const BS_FLEET = new Array(5, 3, 3, 2, 2);
-  let bsPhase, bsMyBoard, bsBotBoard, bsMyShots, bsBotShots, bsShipIdx, bsHoriz, bsTurn, bsSec, bsBotTargets;
-
-  function initBattleship() {
-    clearInterval(timerLoop);
-    bsPhase = 'SETUP'; bsMyBoard = Array(100).fill(0); bsBotBoard = Array(100).fill(0);
-    bsMyShots = Array(100).fill(0); bsBotShots = Array(100).fill(0);
-    bsShipIdx = 0; bsHoriz = true; bsBotTargets = new Array();
-    document.getElementById('bsSetupControls').style.display = 'flex';
-    document.getElementById('bsPlayControls').style.display = 'none';
-    document.getElementById('bsStartBattleBtn').style.display = 'none';
-    updateBsStatus(); renderBsBoard();
-  }
-  function bsRotate() {
-    bsHoriz = !bsHoriz;
-    document.getElementById('bsDirLabel').innerText = bsHoriz ? 'Гориз.' : 'Верт.';
-  }
-  function updateBsStatus() {
-    if (bsShipIdx < BS_FLEET.length) {
-      document.getElementById('bsStatus').innerText = `Поставьте корабль на ${BS_FLEET.at(bsShipIdx)} палуб`;
-    } else {
-      document.getElementById('bsStatus').innerText = 'Флот готов! Жмите «В бой!»';
-      document.getElementById('bsStartBattleBtn').style.display = 'block';
-    }
-  }
-  function canPlaceShip(board, pos, len, horiz) {
-    let r = Math.floor(pos / 10), c = pos % 10;
-    if (horiz && c + len > 10) return false;
-    if (!horiz && r + len > 10) return false;
-    for (let k = 0; k < len; k++) {
-      let nr = r + (horiz ? 0 : k), nc = c + (horiz ? k : 0);
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        let cr = nr + dr, cc = nc + dc;
-        if (cr >= 0 && cr < 10 && cc >= 0 && cc < 10 && board.at(cr * 10 + cc) === 1) return false;
-      }
-    }
-    return true;
-  }
-  function placeShipOnBoard(board, pos, len, horiz) {
-    let r = Math.floor(pos / 10), c = pos % 10;
-    for (let k = 0; k < len; k++) {
-      let nr = r + (horiz ? 0 : k), nc = c + (horiz ? k : 0);
-      board.splice(nr * 10 + nc, 1, 1);
-    }
-  }
-  function generateRandomFleet() {
-    let b = Array(100).fill(0);
-    for (let len of BS_FLEET) {
-      let placed = false, tries = 0;
-      while (!placed && tries < 200) {
-        tries++;
-        let pos = Math.floor(Math.random() * 100), h = Math.random() < 0.5;
-        if (canPlaceShip(b, pos, len, h)) { placeShipOnBoard(b, pos, len, h); placed = true; }
-      }
-    }
-    return b;
-  }
-  function bsAutoPlace() {
-    bsMyBoard = generateRandomFleet();
-    bsShipIdx = BS_FLEET.length;
-    updateBsStatus(); renderBsBoard();
-  }
-  function startBsBattle() {
-    bsBotBoard = generateRandomFleet();
-    bsPhase = 'PLAY'; bsTurn = 'USER';
-    document.getElementById('bsSetupControls').style.display = 'none';
-    document.getElementById('bsStartBattleBtn').style.display = 'none';
-    document.getElementById('bsPlayControls').style.display = 'flex';
-    startBsTurnTimer(); renderBsBoard();
-  }
-  function startBsTurnTimer() {
-    clearInterval(timerLoop);
-    bsSec = 15;
-    document.getElementById('bsTimer').innerText = bsSec;
-    document.getElementById('bsStatus').innerText = '🎯 Ваш выстрел (поле врага)';
-    renderBsBoard();
-    timerLoop = setInterval(() => {
-      bsSec--;
-      document.getElementById('bsTimer').innerText = bsSec;
-      if (bsSec <= 0) {
-        clearInterval(timerLoop);
-        bsTurn = 'BOT';
-        document.getElementById('bsStatus').innerText = '⏰ Время вышло! Стреляет ИИ...';
-        renderBsBoard();
-        setTimeout(botShootBs, 800);
-      }
-    }, 1000);
-  }
-  function renderBsBoard() {
-    const b = document.getElementById('bsBoard'); b.innerHTML = '';
-    const showEnemy = (bsPhase === 'PLAY' && bsTurn === 'USER');
-    for (let i = 0; i < 100; i++) {
-      const d = document.createElement('div'); d.className = 'bs-cell';
-      if (bsPhase === 'SETUP' || !showEnemy) {
-        if (bsMyBoard.at(i) === 1) { d.style.background = '#22c55e'; d.innerText = '🚢'; }
-        if (bsBotShots.at(i) === 1) { d.style.background = '#334155'; d.innerText = '•'; }
-        if (bsBotShots.at(i) === 2) { d.style.background = '#ef4444'; d.innerText = '🔥'; }
-      } else {
-        if (bsMyShots.at(i) === 1) { d.style.background = '#334155'; d.innerText = '•'; }
-        if (bsMyShots.at(i) === 2) { d.style.background = '#ef4444'; d.innerText = '🔥'; }
-      }
-      d.onclick = () => clickBsCell(i);
-      b.appendChild(d);
-    }
-    if (bsPhase === 'PLAY') {
-      let myLeft = 15 - bsBotShots.filter(v => v === 2).length;
-      let botLeft = 15 - bsMyShots.filter(v => v === 2).length;
-      document.getElementById('bsMyLeft').innerText = myLeft;
-      document.getElementById('bsBotLeft').innerText = botLeft;
-    }
-  }
-  function clickBsCell(i) {
-    if (bsPhase === 'SETUP') {
-      if (bsShipIdx >= BS_FLEET.length) return;
-      let len = BS_FLEET.at(bsShipIdx);
-      if (canPlaceShip(bsMyBoard, i, len, bsHoriz)) {
-        placeShipOnBoard(bsMyBoard, i, len, bsHoriz);
-        bsShipIdx++; updateBsStatus(); renderBsBoard();
-      }
-      return;
-    }
-    if (bsPhase !== 'PLAY' || bsTurn !== 'USER' || bsMyShots.at(i) !== 0) return;
-    if (bsBotBoard.at(i) === 1) {
-      bsMyShots.splice(i, 1, 2); renderBsBoard();
-      if (bsMyShots.filter(v => v === 2).length >= 15) {
-        let myLeft = 15 - bsBotShots.filter(v => v === 2).length;
-        let pts = 200 + myLeft * 20;
-        return showEndMenu('battleship', true, '🎉 Победа на море!', `Осталось ваших палуб: ${myLeft} | Очки: ${pts}`, pts, initBattleship);
-      }
-      startBsTurnTimer();
-    } else {
-      bsMyShots.splice(i, 1, 1); clearInterval(timerLoop); bsTurn = 'BOT';
-      document.getElementById('bsStatus').innerText = '💦 Мимо! Ход ИИ (ваше поле)...';
-      renderBsBoard(); setTimeout(botShootBs, 850);
-    }
-  }
-  function botShootBs() {
-    if (currentGame !== 'battleship' || bsPhase !== 'PLAY') return;
-    let target = -1;
-    while (bsBotTargets.length > 0) {
-      let cand = bsBotTargets.shift();
-      if (bsBotShots.at(cand) === 0) { target = cand; break; }
-    }
-    if (target === -1) {
-      let avail = bsBotShots.map((v, idx) => v === 0 ? idx : null).filter(v => v !== null);
-      if (!avail.length) return;
-      target = avail.at(Math.floor(Math.random() * avail.length));
-    }
-    if (bsMyBoard.at(target) === 1) {
-      bsBotShots.splice(target, 1, 2);
-      let r = Math.floor(target / 10), c = target % 10;
-      if (r > 0) bsBotTargets.push(target - 10);
-      if (r < 9) bsBotTargets.push(target + 10);
-      if (c > 0) bsBotTargets.push(target - 1);
-      if (c < 9) bsBotTargets.push(target + 1);
-      renderBsBoard();
-      if (bsBotShots.filter(v => v === 2).length >= 15) {
-        return showEndMenu('battleship', false, '💀 Ваш флот потоплен!', 'ИИ уничтожил все ваши корабли', 0, initBattleship);
-      }
-      setTimeout(botShootBs, 750);
-    } else {
-      bsBotShots.splice(target, 1, 1); renderBsBoard();
-      setTimeout(() => { if (currentGame === 'battleship') { bsTurn = 'USER'; startBsTurnTimer(); } }, 750);
-    }
-  }
-  // 4. ШЛАКОБЛОКУНЬ (СОПОСТАВЛЕНИЕ 2 СЛОВ, 10 ЖИЗНЕЙ, 1000+ ВАРИАНТОВ)
-  const SL_WORDS = new Array(
-    'ЛИСА','АНАНАС','СЛОН','НОСОРОГ','ГОРА','РАКЕТА','ТАНК','КОТ','ТОРТ','ТИГР',
-    'РЫБА','БАНАН','НОС','СОК','КОРОВА','ВАГОН','НОЖ','ЖИРАФ','ФАРА','РАДУГА',
-    'ГАЗ','ЗАМОК','КОНЬ','НЕБО','БОБР','РОБОТ','ТОПОР','ОРБИТА','ТАКСИ','ИГРА',
-    'АРБУЗ','ЗУБР','БРАТ','ТРАВА','АКУЛА','ЛАМПА','ПАУК','КРАБ','БАРСУК','КОМАР',
-    'РУКА','КАРТА','ТАРЕЛКА','КАМЕНЬ','НОЧЬ','ЧАЙ','ЙОГУРТ','ТУМАН','НОТА','ТАБЛО',
-    'ОЛЕНЬ','НИТКА','КАБАН','НАСОС','СОСНА','АВТОБУС','СУП','ПОЕЗД','ДОМ','МОСТ',
-    'СТУЛ','ЛУНА','АПЕЛЬСИН','НЕКТАР','РОЗА','ЗАБОР','РЕКА','КАПУСТА','ТАБУН','НОРА'
-  );
-  let shlakScore, shlakLives, shlakCurW1, shlakCurW2;
-
-  function initShlak() {
-    shlakScore = 0; shlakLives = 10;
-    nextShlakRound();
-  }
-  function nextShlakRound() {
-    document.getElementById('shlakScore').innerText = shlakScore;
-    document.getElementById('shlakHearts').innerText = '❤️'.repeat(shlakLives) + '🖤'.repeat(10 - shlakLives);
-    // Генерируем пару слов с пересечением 1-2 букв или чистую склейку (более 2000 комбинаций)
-    let w1 = SL_WORDS.at(Math.floor(Math.random() * SL_WORDS.length));
-    let candidates = SL_WORDS.filter(w => w !== w1 && w.startsWith(w1.slice(-1)));
-    let w2 = candidates.length ? candidates.at(Math.floor(Math.random() * candidates.length)) : SL_WORDS.at(Math.floor(Math.random() * SL_WORDS.length));
-    let overlap = (w2.startsWith(w1.slice(-1))) ? 1 : 0;
-    let mutant = w1 + w2.slice(overlap);
-    shlakCurW1 = w1; shlakCurW2 = w2;
-    document.getElementById('shlakMutant').innerText = mutant;
-
-    let opts = new Array(`${w1} + ${w2}`);
-    while (opts.length < 4) {
-      let f1 = SL_WORDS.at(Math.floor(Math.random() * SL_WORDS.length));
-      let f2 = SL_WORDS.at(Math.floor(Math.random() * SL_WORDS.length));
-      let str = `${f1} + ${f2}`;
-      if (!opts.includes(str) && f1 !== f2) opts.push(str);
-    }
-    opts.sort(() => Math.random() - 0.5);
-    const box = document.getElementById('shlakOpts'); box.innerHTML = '';
-    opts.forEach(opt => {
-      const b = document.createElement('button');
-      b.innerText = opt;
-      b.onclick = () => checkShlak(opt === `${shlakCurW1} + ${shlakCurW2}`);
-      box.appendChild(b);
-    });
-  }
-  function checkShlak(isOk) {
-    if (isOk) {
-      shlakScore += 10;
-      nextShlakRound();
-    } else {
-      shlakLives--;
-      if (shlakLives <= 0) {
-        return showEndMenu('shlak', false, '💔 Жизни закончились!', `Правильно было: ${shlakCurW1} + ${shlakCurW2}\nИтоговый счет: ${shlakScore}`, shlakScore, initShlak);
-      }
-      nextShlakRound();
-    }
-  }
-  // 5. ЗАПОМНИ ПАРУ (БЕСКОНЕЧНАЯ 4x8 = 32 КАРТОЧКИ)
-  const MEM_ICONS = new Array('🍎','🍌','🍇','🍉','🍒','🍓','🍍','🥝','🥑','🌽','🥕','🍕','🍔','🍩','🍪','⚽');
-  let memCards, memFlipped, memMatched, memMoves, memLock, memLvl, memTotalScore;
-
-  function initMemory(resetAll) {
-    if (resetAll) { memLvl = 1; memTotalScore = 0; }
-    memCards = MEM_ICONS.concat(MEM_ICONS).sort(() => Math.random() - 0.5);
-    memFlipped = new Array(); memMatched = new Array(); memMoves = 0; memLock = false;
-    renderMemory();
-  }
-  function renderMemory() {
-    document.getElementById('memLvl').innerText = memLvl;
-    document.getElementById('memScore').innerText = memTotalScore;
-    document.getElementById('memMoves').innerText = memMoves;
-    const b = document.getElementById('memBoard'); b.innerHTML = '';
-    memCards.forEach((icon, i) => {
-      const isOpen = memFlipped.includes(i) || memMatched.includes(i);
-      const d = document.createElement('div');
-      d.className = 'mem-card' + (isOpen ? ' flipped' : '');
-      d.innerText = isOpen ? icon : '❓';
-      d.onclick = () => flipMem(i); b.appendChild(d);
-    });
-  }
-  function flipMem(i) {
-    if (memLock || memFlipped.includes(i) || memMatched.includes(i)) return;
-    memFlipped.push(i); renderMemory();
-    if (memFlipped.length === 2) {
-      memMoves++; memLock = true;
-      let a = memFlipped.at(0), b = memFlipped.at(1);
-      if (memCards.at(a) === memCards.at(b)) {
-        memMatched.push(a, b); memFlipped = new Array(); memLock = false; renderMemory();
-        if (memMatched.length === 32) {
-          let lvlPts = Math.max(100, 800 - memMoves * 10);
-          memTotalScore += lvlPts;
-          fetch(API_URL + '/api/score', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ game: 'memory', userId: String(user.id), name: user.first_name, score: memTotalScore })
-          }).catch(()=>{});
-          memLvl++;
-          setTimeout(() => initMemory(false), 600);
-        }
-      } else {
-        setTimeout(() => { memFlipped = new Array(); memLock = false; renderMemory(); }, 650);
-      }
-    }
-  }
-
-  // 6. САПЁР
-  let mineGrid, flagMode = false, mineStartTime;
-  function toggleFlagMode() {
-    flagMode = !flagMode;
-    document.getElementById('flagModeBtn').innerText = flagMode ? 'Режим: 🚩 Флаг' : 'Режим: ⛏️ Копать';
-  }
-  function initMines() {
-    mineStartTime = Date.now();
-    mineGrid = Array.from({length: 64}, () => ({ mine: false, open: false, flag: false, count: 0 }));
-    let placed = 0;
-    while (placed < 10) {
-      let r = Math.floor(Math.random() * 64);
-      if (!mineGrid.at(r).mine) { mineGrid.at(r).mine = true; placed++; }
-    }
-    for (let i = 0; i < 64; i++) {
-      if (mineGrid.at(i).mine) continue;
-      let r = Math.floor(i / 8), c = i % 8, cnt = 0;
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        let nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && mineGrid.at(nr*8+nc).mine) cnt++;
-      }
-      mineGrid.at(i).count = cnt;
-    }
-    renderMines();
-  }
-  function renderMines() {
-    const b = document.getElementById('mineBoard'); b.innerHTML = '';
-    mineGrid.forEach((cell, i) => {
-      const d = document.createElement('div');
-      d.className = 'mine-cell' + (cell.open ? ' open' : '');
-      if (cell.open) d.innerText = cell.mine ? '💣' : (cell.count || '');
-      else if (cell.flag) d.innerText = '🚩';
-      d.onclick = () => clickMine(i); b.appendChild(d);
-    });
-  }
-  function clickMine(i) {
-    let cell = mineGrid.at(i);
-    if (cell.open) return;
-    if (flagMode) { cell.flag = !cell.flag; return renderMines(); }
-    if (cell.flag) return;
-    if (cell.mine) {
-      mineGrid.forEach(c => { if (c.mine) c.open = true; }); renderMines();
-      return showEndMenu('mines', false, '💥 Бум! Вы подорвались', 'Попробуйте еще раз', 0, initMines);
-    }
-    revealMine(i); renderMines();
-    if (mineGrid.filter(c => !c.mine && !c.open).length === 0) {
-      let sec = Math.floor((Date.now() - mineStartTime) / 1000);
-      let pts = Math.max(100, 1000 - sec * 5);
-      showEndMenu('mines', true, '🎉 Поле разминировано!', `Время: ${sec} сек | Очки: ${pts}`, pts, initMines);
-    }
-  }
-  function revealMine(i) {
-    let cell = mineGrid.at(i);
-    if (cell.open || cell.flag) return;
-    cell.open = true;
-    if (cell.count === 0) {
-      let r = Math.floor(i / 8), c = i % 8;
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        let nr = r + dr, nc = c + dc;
-        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) revealMine(nr * 8 + nc);
-      }
-    }
-  }
-  // 7. ВИСЕЛИЦА
-  const hmWords = new Array('КОСМОС','ПИТОН','ТЕЛЕГРАМ','АЛГОРИТМ','ПЛАНЕТА','КЛАВИАТУРА','СЕРВЕР','МОНИТОР','ПРИЛОЖЕНИЕ','БРАУЗЕР');
-  let hmWord, hmGuessed = new Array(), hmHearts, hmStreak = 0;
-  function initHangman() {
-    hmWord = hmWords.at(Math.floor(Math.random() * hmWords.length));
-    hmGuessed = new Array(); hmHearts = 6; renderHangman();
-  }
-  function renderHangman() {
-    document.getElementById('hmStreak').innerText = hmStreak;
-    document.getElementById('hmHearts').innerText = '❤️'.repeat(hmHearts) + '🖤'.repeat(6 - hmHearts);
-    document.getElementById('hmWord').innerText = hmWord.split('').map(l => hmGuessed.includes(l) ? l : '_').join(' ');
-    const kb = document.getElementById('hmKb'); kb.innerHTML = '';
-    'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЬЭЮЯ'.split('').forEach(l => {
-      const b = document.createElement('button'); b.className = 'kb-btn'; b.innerText = l;
-      if (hmGuessed.includes(l)) { b.disabled = true; b.style.opacity = '0.3'; }
-      b.onclick = () => guessHm(l); kb.appendChild(b);
-    });
-  }
-  function guessHm(l) {
-    hmGuessed.push(l);
-    if (!hmWord.includes(l)) hmHearts--;
-    renderHangman();
-    if (hmHearts <= 0) {
-      let old = hmStreak; hmStreak = 0;
-      return showEndMenu('hangman', false, '💔 Сердечки кончились!', `Слово было: ${hmWord} (Серия: ${old})`, 0, initHangman);
-    }
-    if (hmWord.split('').every(ch => hmGuessed.includes(ch))) {
-      hmStreak++;
-      return showEndMenu('hangman', true, '🎉 Слово угадано!', `Серия побед: ${hmStreak}`, hmStreak, initHangman);
-    }
-  }
-
-  // 8. СУДОКУ
-  const sudSol = "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
-  let sudCur, sudSel = -1, sudStartTime;
-  function initSudoku() {
-    sudStartTime = Date.now(); sudSel = -1;
-    sudCur = sudSol.split('').map(v => Math.random() < 0.45 ? v : '0');
-    const nums = document.getElementById('sudNums'); nums.innerHTML = '';
-    for (let n = 1; n <= 9; n++) {
-      const b = document.createElement('button'); b.style.padding = '10px 11px'; b.innerText = n;
-      b.onclick = () => setSudNum(String(n)); nums.appendChild(b);
-    }
-    renderSudoku();
-  }
-  function renderSudoku() {
-    const b = document.getElementById('sudBoard'); b.innerHTML = '';
-    sudCur.forEach((v, i) => {
-      const d = document.createElement('div');
-      d.className = 'sud-cell' + (i === sudSel ? ' sel' : '');
-      d.innerText = v === '0' ? '' : v;
-      d.onclick = () => { sudSel = i; renderSudoku(); }; b.appendChild(d);
-    });
-  }
-  function setSudNum(n) {
-    if (sudSel === -1) return;
-    sudCur.splice(sudSel, 1, n); renderSudoku();
-    if (sudCur.join('') === sudSol) {
-      let sec = Math.floor((Date.now() - sudStartTime) / 1000);
-      let pts = Math.max(200, 1500 - sec * 3);
-      showEndMenu('sudoku', true, '🎉 Судоку решено!', `Время: ${sec} сек | Очки: ${pts}`, pts, initSudoku);
-    }
-  }
-
-  // 9. ТАЙЛ-ПАЗЛ
-  let puzArr, puzMoves;
-  function initPuzzle() {
-    puzArr = new Array(1,2,3,4,5,6,7,8,0); puzMoves = 0;
-    for (let k = 0; k < 60; k++) {
-      let z = puzArr.indexOf(0), r = Math.floor(z/3), c = z%3, moves = new Array();
-      if (r>0) moves.push(z-3); if (r<2) moves.push(z+3); if (c>0) moves.push(z-1); if (c<2) moves.push(z+1);
-      let m = moves.at(Math.floor(Math.random()*moves.length));
-      let tmp = puzArr.at(z); puzArr.splice(z, 1, puzArr.at(m)); puzArr.splice(m, 1, tmp);
-    }
-    renderPuzzle();
-  }
-  function renderPuzzle() {
-    document.getElementById('puzMoves').innerText = puzMoves;
-    const b = document.getElementById('puzBoard'); b.innerHTML = '';
-    puzArr.forEach((v, i) => {
-      const d = document.createElement('div');
-      d.className = 'puz-tile'; d.style.opacity = v === 0 ? '0' : '1';
-      d.innerText = v || ''; d.onclick = () => movePuzzle(i); b.appendChild(d);
-    });
-  }
-  function movePuzzle(i) {
-    let z = puzArr.indexOf(0);
-    let r1 = Math.floor(i/3), c1 = i%3, r2 = Math.floor(z/3), c2 = z%3;
-    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
-      let tmp = puzArr.at(z); puzArr.splice(z, 1, puzArr.at(i)); puzArr.splice(i, 1, tmp);
-      puzMoves++; renderPuzzle();
-      if (puzArr.join('') === '123456780') {
-        let pts = Math.max(100, 1000 - puzMoves * 10);
-        showEndMenu('puzzle', true, '🎉 Пазл собран!', `Ходов: ${puzMoves} | Очки: ${pts}`, pts, initPuzzle);
-      }
-    }
-  }
-</script>
+<script src="games1.js"></script>
+<script src="games2.js"></script>
 </body>
 </html>
