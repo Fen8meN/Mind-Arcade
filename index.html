@@ -1,3 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>10 Мини-игр</title>
+<script src="https://telegram.org"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #18181b; color: #fff; margin: 0; padding: 14px; text-align: center; user-select: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button { background: #27272a; color: #fff; border: 1px solid #3f3f46; padding: 12px 6px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  button:active { background: #3f3f46; }
+  .screen { display: none; }
+  .active { display: block; }
+  .top-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .btn-red { background: #ef4444; border: none; flex: 1; }
+  .btn-blue { background: #3b82f6; border: none; flex: 1; }
+  .btn-green { background: #22c55e; border: none; flex: 1; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal.show { display: flex; }
+  .modal-box { background: #27272a; border: 1px solid #3f3f46; padding: 20px; border-radius: 16px; width: 100%; max-width: 320px; }
+  .lb-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #3f3f46; font-size: 14px; }
+  canvas { background: #09090b; border: 2px solid #3f3f46; border-radius: 8px; display: block; margin: 0 auto; }
+  .ttt-grid { display: grid; grid-template-columns: repeat(3, 85px); gap: 8px; justify-content: center; margin: 20px auto; }
+  .ttt-cell { width: 85px; height: 85px; font-size: 38px; display: flex; align-items: center; justify-content: center; background: #27272a; border-radius: 8px; }
+  .mine-grid { display: grid; grid-template-columns: repeat(8, 36px); gap: 3px; justify-content: center; margin: 10px auto; }
+  .mine-cell { width: 36px; height: 36px; background: #3f3f46; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; }
+  .mine-cell.open { background: #18181b; border: 1px solid #27272a; }
+  .kb-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 14px; }
+  .kb-btn { padding: 10px 2px; font-size: 14px; border-radius: 6px; }
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 68px); gap: 8px; justify-content: center; margin: 14px auto; }
+  .mem-card { width: 68px; height: 68px; background: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .mem-card.flipped { background: #27272a; border: 1px solid #3f3f46; }
+  .sud-grid { display: grid; grid-template-columns: repeat(9, 32px); gap: 1px; justify-content: center; background: #71717a; border: 2px solid #71717a; width: fit-content; margin: 10px auto; }
+  .sud-cell { width: 32px; height: 32px; background: #18181b; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .sud-cell.fixed { color: #a1a1aa; font-weight: bold; }
+  .sud-cell.sel { background: #2563eb; }
+  .puz-grid { display: grid; grid-template-columns: repeat(3, 90px); gap: 4px; justify-content: center; margin: 16px auto; }
+  .puz-tile { width: 90px; height: 90px; background: #27272a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; }
+  .bs-grid { display: grid; grid-template-columns: repeat(8, 34px); gap: 2px; justify-content: center; margin: 8px auto; }
+  .bs-cell { width: 34px; height: 34px; background: #1e3a8a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen active">
+  <h2>🎮 Выбери игру</h2>
+  <div class="grid">
+    <button onclick="openGame('snake')">🐍 Змейка</button>
+    <button onclick="openGame('ttt')">❌ Крестики-нолики</button>
+    <button onclick="openGame('g2048')">🔢 2048</button>
+    <button onclick="openGame('shlak')">🐟 Шлакоблокунь</button>
+    <button onclick="openGame('mines')">💣 Сапёр</button>
+    <button onclick="openGame('hangman')">❤️ Виселица</button>
+    <button onclick="openGame('memory')">🃏 Запомни пару</button>
+    <button onclick="openGame('sudoku')">🧩 Судоку</button>
+    <button onclick="openGame('puzzle')">🖼️ Тайл-пазл</button>
+    <button onclick="openGame('battleship')">🚢 Морской бой</button>
+  </div>
+</div>
+
+<!-- 1. ЗМЕЙКА -->
+<div id="snake" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← В меню</button></div>
+  <canvas id="snakeCanvas" width="300" height="300"></canvas>
+  <div style="margin-top:10px;">
+    <button onclick="dir='UP'">⬆️</button><br>
+    <button onclick="dir='LEFT'">⬅️</button><button onclick="dir='DOWN'">⬇️</button><button onclick="dir='RIGHT'">➡️</button>
+  </div>
+</div>
+
+<!-- 2. КРЕСТИКИ-НОЛИКИ -->
+<div id="ttt" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('ttt', 'Крестики-нолики')">🏆 Топ</button></div>
+  <div>Побед подряд: <b id="ttt-streak">0</b></div>
+  <div class="ttt-grid" id="ttt-board"></div>
+</div>
+
+<!-- 3. 2048 -->
+<div id="g2048" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('g2048', '2048')">🏆 Топ</button></div>
+  <h3>Счет: <span id="score2048">0</span></h3>
+  <div id="board2048" style="display:grid;grid-template-columns:repeat(4,65px);gap:6px;justify-content:center;margin:10px auto;"></div>
+  <div style="margin-top:10px;">
+    <button onclick="move2048('UP')">⬆️</button><br>
+    <button onclick="move2048('LEFT'">⬅️</button><button onclick="move2048('DOWN'">⬇️</button><button onclick="move2048('RIGHT'">➡️</button>
+  </div>
+</div>
+
+<!-- 4. ШЛАКОБЛОКУНЬ -->
+<div id="shlak" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('shlak', 'Шлакоблокунь')">🏆 Топ</button></div>
+  <canvas id="shlakCanvas" width="300" height="360" onclick="flapShlak()"></canvas>
+  <p style="font-size:13px;color:#a1a1aa;">Жми на экран, чтобы плыть вверх</p>
+</div>
+
+<!-- 5. САПЁР -->
+<div id="mines" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('mines', 'Сапёр')">🏆 Топ</button></div>
+  <div style="margin-bottom:8px;">
+    <button id="flagModeBtn" onclick="toggleFlagMode()">Режим: ⛏️ Копать</button>
+    <span style="margin-left:10px;">💣 Мин: 10</span>
+  </div>
+  <div class="mine-grid" id="mineBoard"></div>
+</div>
+
+<!-- 6. ВИСЕЛИЦА С СЕРДЕЧКАМИ -->
+<div id="hangman" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('hangman', 'Виселица')">🏆 Топ</button></div>
+  <div>Угадано слов: <b id="hmStreak">0</b> | <span id="hmHearts">❤️❤️❤️❤️❤️❤️</span></div>
+  <h2 id="hmWord" style="letter-spacing:6px;margin:20px 0;">_ _ _ _</h2>
+  <div class="kb-grid" id="hmKb"></div>
+</div>
+
+<!-- 7. ЗАПОМНИ ПАРУ -->
+<div id="memory" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('memory', 'Запомни пару')">🏆 Топ</button></div>
+  <div>Ходов сделано: <b id="memMoves">0</b></div>
+  <div class="mem-grid" id="memBoard"></div>
+</div>
+
+<!-- 8. СУДОКУ -->
+<div id="sudoku" class="screen">
+  <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('sudoku', 'Судоку')">🏆 Топ</button></div>
+  <div class="sud-grid" id="sudBoard"></div>
+  <div style="display:flex;gap:4px;justify-content:center;margin-top:10px;" id="sudNums"></div>
+</div>
+
 <div id="puzzle" class="screen">
   <div class="top-bar"><button class="btn-red" onclick="goMenu()">← Меню</button><button class="btn-blue" onclick="showLeaderboard('puzzle', 'Тайл-пазл')">🏆 Топ</button></div>
   <div>Ходов: <b id="puzMoves">0</b></div>
